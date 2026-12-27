@@ -220,6 +220,16 @@ jobs:
           restore-keys: |
             placer-auth-v1-
 
+      - name: Restore Duel Auth State
+        if: steps.flags.outputs.duel_placer == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            _app/Placer/duel_auth_state.json
+          key: duel-auth-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            duel-auth-v1-
+
       - name: Run Enabled Services
         if: steps.flags.outputs.any_enabled == 'true'
         working-directory: _app
@@ -241,6 +251,9 @@ jobs:
           # Optional relay auth JSON secret (seeds Placer/auth_state.json only when missing, or if forced)
           RELAY_AUTH_STATE_JSON: ${{ secrets.RELAY_AUTH_STATE_JSON }}
           FORCE_OVERWRITE_AUTH_FROM_SECRET: ${{ vars.FORCE_OVERWRITE_AUTH_FROM_SECRET || 'false' }}
+          # Optional Duel-only auth JSON secret (seeds Placer/duel_auth_state.json only when missing, isolated from Stake)
+          DUEL_AUTH_STATE_JSON: ${{ secrets.DUEL_AUTH_STATE_JSON }}
+          FORCE_OVERWRITE_DUEL_AUTH_FROM_SECRET: ${{ vars.FORCE_OVERWRITE_DUEL_AUTH_FROM_SECRET || 'false' }}
           # Optional split secrets for Duel placer only (stripped from all other services)
           ACC_A_USER: ${{ secrets.ACC_A_USER }}
           ACC_A_PASS: ${{ secrets.ACC_A_PASS }}
@@ -291,6 +304,15 @@ jobs:
           path: |
             _app/Placer/auth_state.json
           key: placer-auth-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save Duel Auth State
+        if: always() && steps.flags.outputs.duel_placer == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            _app/Placer/duel_auth_state.json
+          key: duel-auth-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Cleanup Workspace
         if: always()
