@@ -178,6 +178,16 @@ jobs:
               print(f"Chromium ready at {exe}")
           PY
 
+      - name: Restore Stream Feed ABC Paper State
+        if: steps.flags.outputs.stream_feed == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            _app/detector/abc_paper_state.json
+          key: stream-abc-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            stream-abc-v1-
+
       - name: Restore Sync Engine State
         if: steps.flags.outputs.sync_engine == 'true'
         uses: actions/cache/restore@v4
@@ -221,7 +231,7 @@ jobs:
             placer-auth-v1-
 
       - name: Restore Duel Auth State
-        if: steps.flags.outputs.duel_placer == 'true'
+        if: steps.flags.outputs.need_playwright == 'true'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -267,6 +277,15 @@ jobs:
           set -euo pipefail
           python -u service_runner.py
 
+      - name: Save Stream Feed ABC Paper State
+        if: always() && steps.flags.outputs.stream_feed == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            _app/detector/abc_paper_state.json
+          key: stream-abc-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Save Sync Engine State
         if: always() && steps.flags.outputs.sync_engine == 'true'
         continue-on-error: true
@@ -306,7 +325,7 @@ jobs:
           key: placer-auth-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save Duel Auth State
-        if: always() && steps.flags.outputs.duel_placer == 'true'
+        if: always() && steps.flags.outputs.need_playwright == 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
